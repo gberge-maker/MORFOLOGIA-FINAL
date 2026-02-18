@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morfología PAU - Georgina Via</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;0,900;1,400&display=swap');
+        body { font-family: 'Crimson Pro', serif; background-color: #FDFCF0; color: #1c1917; }
+        .hidden { display: none; }
+        .animate-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="p-4 bg-[#F4F1E1] border-b-2 border-stone-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="location.reload()">
+                <div class="bg-stone-800 p-2 rounded-lg text-[#FDFCF0]"><i data-lucide="brain"></i></div>
+                <h1 class="text-2xl font-black tracking-tighter uppercase leading-none">MORFOLOGÍA <span class="text-red-900">PAU</span></h1>
+            </div>
+            <button id="btn-home" class="hidden flex items-center gap-2 px-4 py-2 bg-stone-800 text-white rounded-xl font-bold hover:bg-red-900 text-sm" onclick="showView('menu')">
+                <i data-lucide="home" class="w-4 h-4"></i> INICIO
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center p-4 md:p-8 w-full max-w-7xl mx-auto">
+        
+        <div id="view-menu" class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 py-8 animate-in">
+            <button onclick="showView('teoria')" class="bg-white border-2 border-stone-200 p-8 rounded-[2rem] flex flex-col items-center gap-4 hover:border-red-900 transition-all shadow-sm group">
+                <div class="bg-stone-50 p-4 rounded-2xl group-hover:bg-red-50"><i data-lucide="list" class="w-10 h-10 text-stone-700 group-hover:text-red-900"></i></div>
+                <h3 class="text-xl font-black uppercase">Glosario</h3>
+                <p class="text-stone-500 italic text-sm text-center">39 términos técnicos obligatorios.</p>
+            </button>
+            <button onclick="showView('dudas')" class="bg-white border-2 border-stone-200 p-8 rounded-[2rem] flex flex-col items-center gap-4 hover:border-red-900 transition-all shadow-sm group">
+                <div class="bg-stone-50 p-4 rounded-2xl group-hover:bg-red-50"><i data-lucide="help-circle" class="w-10 h-10 text-stone-700 group-hover:text-red-900"></i></div>
+                <h3 class="text-xl font-black uppercase">Dudas Técnicas</h3>
+                <p class="text-stone-500 italic text-sm text-center">Pares críticos y distinciones.</p>
+            </button>
+            <button onclick="showView('ejercicios')" class="bg-white border-2 border-stone-200 p-8 rounded-[2rem] flex flex-col items-center gap-4 hover:border-red-900 transition-all shadow-sm group">
+                <div class="bg-stone-50 p-4 rounded-2xl group-hover:bg-red-50"><i data-lucide="pen-tool" class="w-10 h-10 text-stone-700 group-hover:text-red-900"></i></div>
+                <h3 class="text-xl font-black uppercase">Práctica</h3>
+                <p class="text-stone-500 italic text-sm text-center">Test, Jerarquía y Pares Mínimos.</p>
+            </button>
+        </div>
+
+        <div id="view-teoria" class="hidden w-full space-y-6 animate-in">
+            <div class="relative w-full max-w-xl mx-auto">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 w-5 h-5"></i>
+                <input type="text" id="search-input" oninput="filterG()" placeholder="BUSCAR TÉRMINO..." class="w-full bg-white border-2 border-stone-200 rounded-xl py-3 pl-12 pr-4 text-lg focus:border-red-900 outline-none uppercase font-black shadow-sm">
+            </div>
+            <div id="glosario-container" class="w-full bg-white border border-stone-100 rounded-[2.5rem] p-8 md:p-12 shadow-lg min-h-[400px] flex flex-col justify-center"></div>
+        </div>
+
+        <div id="view-dudas" class="hidden w-full grid grid-cols-1 md:grid-cols-2 gap-8 animate-in pb-10"></div>
+
+        <div id="view-ejercicios" class="hidden w-full space-y-6 animate-in">
+            <div id="selector-actividades" class="flex flex-wrap justify-center gap-3"></div>
+            <div id="quiz-container" class="w-full max-w-4xl mx-auto"></div>
+        </div>
+
+    </main>
+
+    <footer class="p-6 flex justify-between items-center bg-[#F4F1E1] border-t border-stone-200 mt-auto">
+        <div class="text-stone-400 font-bold uppercase text-[10px] tracking-widest">LENGUA CASTELLANA PAU</div>
+        <div class="text-stone-400 font-bold italic text-[11px]">Georgina Via</div>
+    </footer>
+
+    <script>
+        const terms = [
+            { term: "AFIJO", def: "Morfema que se adjunta a una base para formar una palabra derivada o aportar rasgos gramaticales. Incluye prefijos, sufijos e infijos.", ex: "Los prefijos y sufijos son clases de afijos." },
+            { term: "AFIJO DERIVATIVO", def: "Elemento que se une a una base para formar una palabra nueva. Solo los sufijos derivativos no apreciativos pueden cambiar la categoría gramatical de la base.", ex: "El prefijo pre- en predecir o el sufijo -ero en lechero." },
+            { term: "AFIJO FLEXIVO", def: "Morfema que aporta información gramatical (género, número, persona, tiempo) sin crear una palabra nueva ni cambiar jamás su categoría.", ex: "La -s de plural en libros." },
+            { term: "ALOMORFO", def: "Cada una de las variantes de un morfema según el contexto fónico o gramatical.", ex: "El prefijo negativo tiene los alomorfos in- (inmortal), im- (imposible) e i- (ilegal)." },
+            { term: "AMALGAMA", def: "Morfema flexivo que expresa simultáneamente varios valores gramaticales indisolubles.", ex: "En canté, la desinencia -é indica 1.ª persona, singular, pretérito perfecto simple e indicativo." },
+            { term: "BASE (DE DERIVACIÓN)", def: "Segmento al que se adjunta un afijo en un proceso de formación concreto.", ex: "En nacionalizar, la base de derivación del sufijo -izar es el adjetivo nacional." },
+            { term: "BASE LÉXICA", def: "Voz de la que se parte en un proceso de formación. Es la palabra original en su estado más simple.", ex: "La base léxica de nacionalizar es el sustantivo nación." },
+            { term: "COMPUESTO (COMPOSICIÓN)", def: "Palabra formada por la unión de dos o más raíces o palabras.", ex: "La palabra lavaplatos es un compuesto de dos verbos." },
+            { term: "CULTISMO", def: "Palabra tomada directamente del latín o el griego sin sufrir la evolución fonética popular del castellano.", ex: "Del latín oculum procede el cultismo ocular." },
+            { term: "DERIVADO (DERIVACIÓN)", def: "Proceso de creación de palabras mediante la adición de afijos derivativos a una base.", ex: "De leche obtenemos el derivado lechero." },
+            { term: "DESINENCIA", def: "Morfema flexivo de los verbos que indica persona, número, tiempo y modo.", ex: "En amábamos, el segmento -mos es la desinencia de número y persona." },
+            { term: "EPICENO", def: "Sustantivo que, con un solo género gramatical, puede designar a seres de ambos sexos.", ex: "La palabra perdiz es un epiceno (la perdiz macho / la perdiz hembra)." },
+            { term: "FAMILIA LÉXICA", def: "Conjunto de palabras que comparten la misma raíz morfológica.", ex: "Pan, panadero, panificadora, empanar y panecillo forman una familia léxica." },
+            { term: "FLEXIÓN", def: "Conjunto de variantes que presenta una palabra según sus rasgos gramaticales.", ex: "La flexión verbal de amar incluye formas como amo, amaré, amaría." },
+            { term: "GÉNERO AMBIGUO", def: "Sustantivos que pueden usarse indistintamente en masculino o femenino sin que cambie su significado.", ex: "El mar / la mar; el armazón / la armazón." },
+            { term: "HETERÓNIMO", def: "Sustantivo que utiliza raíces diferentes para marcar la distinción de sexo en lugar de morfemas de género.", ex: "Hombre / mujer; caballo / yegua; yerno / nuera." },
+            { term: "INFIJO", def: "Afijo que se inserta en el interior de la raíz de una palabra, rompiéndola. Carece de carga semántica para cambiar la categoría.", ex: "La -it- en Carl-it-os fractura la raíz Carlos." },
+            { term: "INTERFIJO", def: "Segmento sin significado que se sitúa entre la raíz y el sufijo para facilitar la unión fónica. No cambia la categoría.", ex: "La -ar- en polv-ar-eda une la raíz polv- y el sufijo -eda." },
+            { term: "LEXICALIZACIÓN", def: "Proceso por el cual una combinación de palabras pasa a formar una unidad léxica fija con significado propio.", ex: "La palabra milhojas o la locución ojo de buey." },
+            { term: "MARCA DE PALABRA", def: "Vocal átona final que termina una palabra pero no aporta género. Se elide siempre al añadir un sufijo derivativo.", ex: "La -e en tomate desaparece al formar tomatina." },
+            { term: "MORFEMA", def: "Unidad mínima del análisis morfológico que posee significado léxico o gramatical.", ex: "En niñ-a-s hay tres morfemas." },
+            { term: "MORFOLOGÍA", def: "Parte de la gramática que estudia la estructura de las palabras, sus variantes y su formación.", ex: "El análisis de los constituyentes de deshacer es objeto de la morfología." },
+            { term: "NEOLOGISMO", def: "Palabra o acepción de reciente incorporación a una lengua.", ex: "Términos como selfi o dron." },
+            { term: "PALABRA COMPLEJA", def: "Palabra que contiene más de un morfema (derivada, compuesta, parasintética).", ex: "Intercontinental es una palabra compleja." },
+            { term: "PALABRA PATRIMONIAL", def: "Palabra que procede del latín y ha seguido toda la evolución fonética popular.", ex: "Del latín filium procede la palabra patrimonial hijo." },
+            { term: "PALABRA SIMPLE", def: "Palabra que consta de una sola raíz, con o sin morfemas flexivos.", ex: "Palabras como sal, miel o casas." },
+            { term: "PARADIGMA FLEXIVO", def: "Conjunto de todas las formas que presenta una palabra en su flexión.", ex: "El paradigma verbal de comer (como, comes, comía...)." },
+            { term: "PARASINTÉTICO (PARASÍNTESIS)", def: "Formación simultánea por prefijación y sufijación donde no existen formas intermedias independientes.", ex: "En en-vej-ecer no existen enveje ni vejecer." },
+            { term: "PLURAL DUAL (O LÉXICO)", def: "Nombres que designan objetos compuestos por dos partes simétricas e iguales.", ex: "Las gafas, las tijeras, los pantalones." },
+            { term: "PLURALIA TANTUM", def: "Sustantivos que solo se usan en plural. No suelen admitir numeral
